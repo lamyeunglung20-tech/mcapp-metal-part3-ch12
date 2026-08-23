@@ -1321,12 +1321,21 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
                 const pageHeight = pdf.internal.pageSize.getHeight();
                 const margin = 10;
 
-                for (let i = 0; i < wrongEntries.length; i++) {
-                    const card = createPDFQuestionCard(wrongEntries[i]);
-                    exportRoot.replaceChildren(card);
-                    await waitForImages(card);
+                // Capture two purpose-built review cards together on each page.
+                for (let i = 0; i < wrongEntries.length; i += 2) {
+                    const capturePage = document.createElement('div');
+                    capturePage.style.cssText = 'width:1120px;box-sizing:border-box;background:#ffffff;display:flex;flex-direction:column;gap:24px;';
 
-                    const canvas = await window.html2canvas(card, {
+                    wrongEntries.slice(i, i + 2).forEach(entry => {
+                        const card = createPDFQuestionCard(entry);
+                        card.style.breakInside = 'avoid';
+                        capturePage.appendChild(card);
+                    });
+
+                    exportRoot.replaceChildren(capturePage);
+                    await waitForImages(capturePage);
+
+                    const canvas = await window.html2canvas(capturePage, {
                         scale: 2,
                         backgroundColor: '#ffffff',
                         useCORS: true,
